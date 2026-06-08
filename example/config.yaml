@@ -1,0 +1,12 @@
+locales:
+  - zh
+  - en
+  - ja
+  - ko
+
+source_locale: zh
+
+arb_dir: assets/translations
+source_json_file: assets/translations/translations.json
+custom_i18n_output_dir: lib/l10n
+diff_file: custom/translations/diff.json

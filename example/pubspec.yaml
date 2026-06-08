@@ -1,0 +1,21 @@
+name: ai_localizations_example
+description: Complete demo app for ai_localizations with pre-built translations.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.8.1
+  flutter: ">=3.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  ai_localizations:
+    path: ../
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/translations/

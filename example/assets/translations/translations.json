@@ -1,0 +1,15 @@
+{
+  "source_data": {
+    "appstrings_appTitle": "ai_localizations 示例",
+    "appstrings_welcome": "欢迎使用国际化示例",
+    "appstrings_home": "首页",
+    "appstrings_setting": "设置",
+    "appstrings_language": "语言",
+    "appstrings_demoDesc": "本示例已预置 zh / en / ja / ko 翻译，无需配置 AI Key 即可运行。",
+    "appstrings_switchLocale": "切换语言",
+    "appstrings_langZh": "中文",
+    "appstrings_langEn": "English",
+    "appstrings_langJa": "日本語",
+    "appstrings_langKo": "한국어"
+  }
+}
