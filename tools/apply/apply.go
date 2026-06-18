@@ -67,7 +67,7 @@ func applyLocale(
 	}
 
 	merged, stats := mergeLocaleData(cfg, locale, existing, sourceData, translations)
-	if err := arb.WriteARB(arbPath, locale, merged); err != nil {
+	if err := arb.WriteARB(arbPath, config.BCP47ToArbLocale(locale), merged); err != nil {
 		return nil, fmt.Errorf("写入 ARB 失败 (%s): %w", arbPath, err)
 	}
 

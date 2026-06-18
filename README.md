@@ -181,12 +181,33 @@ If your team uses English as the primary locale, set `source_locale: en` and wri
 
 | Field | Description |
 |-------|-------------|
-| `locales` | All supported languages |
+| `locales` | All supported languages — **must use BCP-47 format** (see table below) |
 | `source_locale` | Primary locale (manually maintained); must be in `locales`; `translations.json` values must match |
 | `arb_dir` | ARB output directory |
 | `source_json_file` | Primary locale source JSON path |
 | `custom_i18n_output_dir` | Generated Dart code directory |
 | `diff_file` | AI translation cache (optional gitignore) |
+
+#### BCP-47 locale format (required)
+
+`locales` and `source_locale` must follow [BCP-47 / RFC 5646](https://www.rfc-editor.org/rfc/rfc5646) language tags, separated by **hyphens `-`**. Underscores `_` are not allowed:
+
+| Format | Examples | ARB filename |
+|--------|----------|--------------|
+| Language only (ISO 639-1) | `zh`, `en`, `ja` | `app_zh.arb` |
+| Language + region (ISO 3166-1) | `en-US`, `pt-BR` | `app_en_US.arb` |
+| Language + script + region | `zh-Hans-CN`, `zh-Hant-HK` | `app_zh_Hant_HK.arb` |
+
+> **config vs ARB naming**: `config.yaml` uses BCP-47 **hyphens** (`zh-Hant-HK`). ARB filenames and `@@locale` follow Flutter conventions with **underscores** (`app_zh_Hant_HK.arb`, `"@@locale": "zh_Hant_HK"`). The toolchain converts automatically.
+
+Rules:
+
+- **Language**: 2–3 lowercase letters, e.g. `zh`, `en`
+- **Script** (optional): 4-letter ISO 15924, title case, e.g. `Hans`, `Hant`
+- **Region** (optional): 2 uppercase letters, e.g. `CN`, `HK`, `US`
+- **Invalid**: `zh_Hant_HK` (underscores), `zh-hant-hk` (wrong casing)
+
+The toolchain validates locale tags when loading `config.yaml`; invalid values fail fast.
 
 ### 3.2 Copy .env
 
@@ -236,7 +257,7 @@ chmod +x ailoc.sh
 
 #### Step 1: Sync ARB
 
-Checks or creates `assets/translations/app_{locale}.arb` for each locale in `locales`. On first run, creates ARB files with only `@@locale`.
+Checks or creates ARB files (e.g. `app_zh_Hant_HK.arb`) for each locale. On first run, creates ARB files with only `@@locale`.
 
 ![Step 1: Check and create ARB files](image/1.png)
 
@@ -288,7 +309,7 @@ flutter_project/
 
 ## Example project
 
-Runnable demo with **pre-built zh / en / ja / ko translations — no API key required**:
+Runnable demo with **pre-built BCP-47 locales (zh-Hans-CN / zh-Hant-HK / en-US / ja / ko) — no API key required**:
 
 ```bash
 cd packages/ai_localizations/example

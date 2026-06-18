@@ -88,7 +88,10 @@ class LocalizationsSdk {
     if (languageCode.isEmpty) {
       return const [];
     }
-    if (scriptCode != null && scriptCode.isNotEmpty && countryCode != null && countryCode.isNotEmpty) {
+    if (scriptCode != null &&
+        scriptCode.isNotEmpty &&
+        countryCode != null &&
+        countryCode.isNotEmpty) {
       variants.add('${languageCode}_${scriptCode}_$countryCode');
     }
     if (countryCode != null && countryCode.isNotEmpty) {

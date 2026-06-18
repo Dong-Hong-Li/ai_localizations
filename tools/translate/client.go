@@ -235,6 +235,7 @@ func cleanTranslation(text string) string {
 
 func resolveTemperature(model string, configured float64) float64 {
 	modelLower := strings.ToLower(model)
+	// 针对 kimi 模型，设置温度为 0.6
 	if strings.Contains(modelLower, "kimi-k2.6") || strings.Contains(modelLower, "kimi-k2-6") {
 		return 0.6
 	}

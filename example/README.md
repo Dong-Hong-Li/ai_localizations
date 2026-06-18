@@ -2,24 +2,23 @@
 
 [中文版](./README.zh-CN.md)
 
-A self-contained demo app with **pre-built zh / en / ja / ko translations**. Run with `flutter run` — **no `.env` or AI API key required**.
+A self-contained demo app with **pre-built BCP-47 locale translations** (`zh-Hans-CN` / `zh-Hant-HK` / `en-US` / `ja` / `ko`). Run with `flutter run` — **no `.env` or AI API key required**.
 
 ## Layout
 
 ```
 example/
 ├── assets/translations/
-│   ├── translations.json      # primary locale source (zh)
-│   ├── app_zh.arb
-│   ├── app_en.arb             # pre-translated
+│   ├── translations.json         # primary locale source (zh-Hans-CN)
+│   ├── app_zh_Hans_CN.arb
+│   ├── app_zh_Hant_HK.arb        # Traditional Chinese (Hong Kong)
+│   ├── app_en_US.arb
 │   ├── app_ja.arb
 │   └── app_ko.arb
-├── custom/translations/
-│   └── diff.json              # AI translation cache (pre-filled)
 ├── lib/
-│   ├── main.dart              # demo app with locale switcher
-│   └── l10n/                  # typed string accessors
-└── config.yaml                # toolchain config (for regeneration)
+│   ├── main.dart                 # demo app with locale switcher
+│   └── l10n/                     # typed string accessors
+└── config.yaml                   # BCP-47 locale config (for regeneration)
 ```
 
 ## Run
@@ -30,7 +29,7 @@ flutter pub get
 flutter run
 ```
 
-Tap language chips in the app to switch between zh / en / ja / ko.
+Tap language chips to switch between locales and compare Simplified / Traditional (HK) / English copy.
 
 ## Regenerate (optional)
 

@@ -1,10 +1,12 @@
+# BCP-47 格式示例：language[-script][-region]，连字符分隔
 locales:
-  - zh
-  - en
+  - zh-Hans-CN
+  - zh-Hant-HK
+  - en-US
   - ja
   - ko
 
-source_locale: zh
+source_locale: zh-Hans-CN
 
 arb_dir: assets/translations
 source_json_file: assets/translations/translations.json

@@ -181,12 +181,33 @@ diff_file: custom/translations/diff.json
 
 | 字段 | 说明 |
 |------|------|
-| `locales` | 应用支持的全部语言 |
+| `locales` | 应用支持的全部语言，**须为 BCP-47 格式**（见下表） |
 | `source_locale` | 主语言（手动维护的语言），须在 `locales` 中；`translations.json` 的 value 须与此语言一致 |
 | `arb_dir` | ARB 输出目录 |
 | `source_json_file` | 主语言源 JSON 路径 |
 | `custom_i18n_output_dir` | 生成的 Dart 代码目录 |
 | `diff_file` | AI 翻译中间结果（可 gitignore） |
+
+#### BCP-47 locale 格式（必填）
+
+`locales` 与 `source_locale` 须遵循 [BCP-47 / RFC 5646](https://www.rfc-editor.org/rfc/rfc5646) 语言标签，**连字符 `-` 分隔**，禁止使用下划线 `_`：
+
+| 格式 | 示例 | 对应 ARB 文件 |
+|------|------|---------------|
+| 仅语言（ISO 639-1） | `zh`、`en`、`ja` | `app_zh.arb` |
+| 语言 + 地区（ISO 3166-1） | `en-US`、`pt-BR` | `app_en_US.arb` |
+| 语言 + 文字 + 地区 | `zh-Hans-CN`、`zh-Hant-HK` | `app_zh_Hant_HK.arb` |
+
+> **config 与 ARB 的格式区别**：`config.yaml` 使用 BCP-47 **连字符**（`zh-Hant-HK`）；ARB 文件名与 `@@locale` 遵循 Flutter 约定，使用 **下划线**（`app_zh_Hant_HK.arb`、`"@@locale": "zh_Hant_HK"`）。工具链会自动转换。
+
+规则摘要：
+
+- **语言**：2–3 位小写字母，如 `zh`、`en`
+- **文字**（可选）：4 位 ISO 15924，首字母大写，如 `Hans`、`Hant`
+- **地区**（可选）：2 位大写字母，如 `CN`、`HK`、`US`
+- **错误示例**：`zh_Hant_HK`（下划线）、`zh-hant-hk`（文字/地区大小写错误）
+
+工具链会在加载 `config.yaml` 时校验格式；非法 locale 将直接报错。
 
 ### 3.2 复制 .env
 
@@ -236,7 +257,7 @@ chmod +x ailoc.sh
 
 #### 第一步：同步 ARB
 
-按 `locales` 检查或创建 `assets/translations/app_{locale}.arb`；首次运行会为各语言生成仅含 `@@locale` 的 ARB 文件。
+按 `locales` 检查或创建 ARB 文件（如 `app_zh_Hant_HK.arb`）；首次运行会为各语言生成仅含 `@@locale` 的 ARB 文件。
 
 ![第一步：检查并创建 ARB 文件](image/1.png)
 
@@ -288,7 +309,7 @@ flutter_project/
 
 ## 示例项目
 
-完整可运行案例（**已预置四语言翻译，无需 API Key**）：
+完整可运行案例（**已预置 BCP-47 五语言翻译：zh-Hans-CN / zh-Hant-HK / en-US / ja / ko，无需 API Key**）：
 
 ```bash
 cd packages/ai_localizations/example

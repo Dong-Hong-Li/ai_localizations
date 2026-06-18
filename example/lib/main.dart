@@ -17,7 +17,11 @@ class ExampleApp extends StatefulWidget {
 }
 
 class _ExampleAppState extends State<ExampleApp> {
-  Locale _locale = const Locale('zh');
+  Locale _locale = Locale.fromSubtags(
+    languageCode: 'zh',
+    scriptCode: 'Hans',
+    countryCode: 'CN',
+  );
 
   void _setLocale(Locale locale) {
     if (_locale == locale) return;
@@ -47,8 +51,23 @@ class HomePage extends StatelessWidget {
   final ValueChanged<Locale> onLocaleChanged;
 
   static const _locales = [
-    (Locale('zh'), 'appstrings_langZh'),
-    (Locale('en'), 'appstrings_langEn'),
+    (
+      Locale.fromSubtags(
+        languageCode: 'zh',
+        scriptCode: 'Hans',
+        countryCode: 'CN',
+      ),
+      'appstrings_langZhHansCN',
+    ),
+    (
+      Locale.fromSubtags(
+        languageCode: 'zh',
+        scriptCode: 'Hant',
+        countryCode: 'HK',
+      ),
+      'appstrings_langZhHantHK',
+    ),
+    (Locale('en', 'US'), 'appstrings_langEn'),
     (Locale('ja'), 'appstrings_langJa'),
     (Locale('ko'), 'appstrings_langKo'),
   ];
@@ -93,12 +112,13 @@ class HomePage extends StatelessWidget {
   }
 
   String _localeLabel(AppStrings l10n, Locale locale) {
-    return switch (locale.languageCode) {
-      'zh' => l10n.langZh,
-      'en' => l10n.langEn,
+    return switch (locale.toLanguageTag()) {
+      'zh-Hans-CN' => l10n.langZhHansCN,
+      'zh-Hant-HK' => l10n.langZhHantHK,
+      'en-US' => l10n.langEn,
       'ja' => l10n.langJa,
       'ko' => l10n.langKo,
-      _ => locale.languageCode,
+      _ => locale.toLanguageTag(),
     };
   }
 }

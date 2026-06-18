@@ -50,7 +50,7 @@ func syncLocale(cfg *config.Config, locale string) (*LocaleStatus, error) {
 		return status, nil
 	}
 
-	if err := WriteARB(arbPath, locale, map[string]string{}); err != nil {
+	if err := WriteARB(arbPath, config.BCP47ToArbLocale(locale), map[string]string{}); err != nil {
 		return nil, err
 	}
 	status.Created = true

@@ -26,7 +26,21 @@ class AppLocalizationsDelegate extends LocalizationsDelegate<LocalizationsSdk> {
 
 extension AppLocalizations on LocalizationsSdk {
   static List<Locale> supportedLocales() {
-    return const [Locale('zh'), Locale('en'), Locale('ja'), Locale('ko')];
+    return const [
+      Locale.fromSubtags(
+        languageCode: 'zh',
+        scriptCode: 'Hans',
+        countryCode: 'CN',
+      ),
+      Locale.fromSubtags(
+        languageCode: 'zh',
+        scriptCode: 'Hant',
+        countryCode: 'HK',
+      ),
+      Locale('en', 'US'),
+      Locale('ja'),
+      Locale('ko'),
+    ];
   }
 
   AppStrings get app => AppStrings();

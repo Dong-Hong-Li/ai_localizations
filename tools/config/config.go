@@ -126,6 +126,14 @@ func (c *Config) validateYAML() error {
 	if strings.TrimSpace(c.SourceLocale) == "" {
 		return fmt.Errorf("config.yaml 缺少 source_locale")
 	}
+	if err := ValidateBCP47Locale(c.SourceLocale); err != nil {
+		return fmt.Errorf("config.yaml 中 source_locale 无效: %w", err)
+	}
+	for _, locale := range c.Locales {
+		if err := ValidateBCP47Locale(locale); err != nil {
+			return fmt.Errorf("config.yaml 中 locales 项 %q 无效: %w", locale, err)
+		}
+	}
 	if !containsLocale(c.Locales, c.SourceLocale) {
 		return fmt.Errorf("config.yaml 中 source_locale=%q 不在 locales 列表中", c.SourceLocale)
 	}
@@ -268,9 +276,9 @@ func (c *Config) ArbDirPath() string {
 	return c.ResolvePath(c.ArbDir)
 }
 
-// ArbFilePath 返回指定语言的 ARB 文件绝对路径（约定命名 app_{locale}.arb）。
+// ArbFilePath 返回指定语言的 ARB 文件绝对路径（约定 app_{arb_locale}.arb，arb_locale 为下划线格式）。
 func (c *Config) ArbFilePath(locale string) string {
-	return filepath.Join(c.ArbDirPath(), fmt.Sprintf("app_%s.arb", locale))
+	return filepath.Join(c.ArbDirPath(), fmt.Sprintf("app_%s.arb", BCP47ToArbLocale(locale)))
 }
 
 // PrimaryArbPath 返回主语言 ARB 文件绝对路径。

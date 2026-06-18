@@ -10,6 +10,7 @@ void main() async {
 
     // 1. 读取配置
     final config = await _loadConfig();
+    _validateConfigLocales(config);
     final i18nDirPath = _getCustomI18nOutputDir(config);
     final featureStrings = _getFeatureStrings(config);
     final supportedLocales = _getSupportedLocales(config);
@@ -162,6 +163,26 @@ List<String> _getSupportedLocales(Map<String, dynamic> config) {
     }
   }
   return const ['zh', 'en'];
+}
+
+void _validateConfigLocales(Map<String, dynamic> config) {
+  final sourceLocale = config['source_locale']?.toString().trim() ?? '';
+  if (sourceLocale.isEmpty) {
+    throw Exception('config.yaml 缺少 source_locale');
+  }
+  _validateBCP47Locale(sourceLocale);
+
+  final raw = config['locales'];
+  if (raw is! List || raw.isEmpty) {
+    throw Exception('config.yaml 缺少 locales');
+  }
+  final locales = raw.map((item) => item.toString()).toList();
+  for (final locale in locales) {
+    _validateBCP47Locale(locale);
+  }
+  if (!locales.contains(sourceLocale)) {
+    throw Exception('config.yaml 中 source_locale=$sourceLocale 不在 locales 列表中');
+  }
 }
 
 /// 生成strings文件
@@ -563,29 +584,89 @@ void _generateSupportedLocalesMethod(
   buffer.writeln('  }');
 }
 
-/// 将 locale 字符串转换为 Flutter Locale 代码
-String _convertLocaleStringToLocaleCode(String localeString) {
-  // 解析 locale 字符串，支持以下格式：
-  // - en_US -> Locale('en', 'US')
-  // - zh_Hans_CN -> Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans', countryCode: 'CN')
-  // - zh_Hant_HK -> Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant', countryCode: 'HK')
+/// 校验 BCP-47 locale（与 Go 工具 config.ValidateBCP47Locale 规则一致）。
+void _validateBCP47Locale(String locale) {
+  final trimmed = locale.trim();
+  if (trimmed.isEmpty) {
+    throw Exception('locale 不能为空');
+  }
+  if (trimmed.contains('_')) {
+    throw Exception('locale "$trimmed" 使用了下划线，须改用 BCP-47 连字符格式（如 zh-Hant-HK）');
+  }
 
-  final parts = localeString.split('_');
+  final parts = trimmed.split('-');
+  if (parts.length > 3) {
+    throw Exception('locale "$trimmed" 格式无效：当前仅支持 language[-script][-region]');
+  }
+
+  _validateLanguageSubtag(parts[0], trimmed);
+
+  if (parts.length == 1) {
+    return;
+  }
   if (parts.length == 2) {
-    // 格式: en_US
-    final languageCode = parts[0];
-    final countryCode = parts[1];
-    return "Locale('$languageCode', '$countryCode')";
-  } else if (parts.length == 3) {
-    // 格式: zh_Hans_CN 或 zh_Hant_HK
-    final languageCode = parts[0];
-    final scriptCode = parts[1];
-    final countryCode = parts[2];
-    return "Locale.fromSubtags(languageCode: '$languageCode', scriptCode: '$scriptCode', countryCode: '$countryCode')";
-  } else {
-    // 格式: en (只有语言代码)
+    _validateSecondSubtag(parts[1], trimmed);
+    return;
+  }
+
+  _validateScriptSubtag(parts[1], trimmed);
+  _validateRegionSubtag(parts[2], trimmed);
+}
+
+void _validateLanguageSubtag(String value, String locale) {
+  if (value.length < 2 || value.length > 3) {
+    throw Exception('locale "$locale" 语言代码须为 2-3 位小写字母（ISO 639）');
+  }
+  if (!RegExp(r'^[a-z]+$').hasMatch(value)) {
+    throw Exception('locale "$locale" 语言代码须为小写（ISO 639）');
+  }
+}
+
+void _validateSecondSubtag(String value, String locale) {
+  if (value.length == 4) {
+    _validateScriptSubtag(value, locale);
+    return;
+  }
+  if (value.length == 2) {
+    _validateRegionSubtag(value, locale);
+    return;
+  }
+  throw Exception('locale "$locale" 第二段须为 4 位文字码（如 Hans）或 2 位地区码（如 US）');
+}
+
+void _validateScriptSubtag(String value, String locale) {
+  if (!RegExp(r'^[A-Z][a-z]{3}$').hasMatch(value)) {
+    throw Exception('locale "$locale" 文字代码须为 4 位 ISO 15924（如 Hans、Hant）');
+  }
+}
+
+void _validateRegionSubtag(String value, String locale) {
+  if (!RegExp(r'^[A-Z]{2}$').hasMatch(value)) {
+    throw Exception('locale "$locale" 地区代码须为 2 位大写字母（ISO 3166-1，如 CN、HK）');
+  }
+}
+
+/// 将 BCP-47 locale 字符串转换为 Flutter Locale 代码。
+String _convertLocaleStringToLocaleCode(String localeString) {
+  _validateBCP47Locale(localeString);
+
+  final parts = localeString.split('-');
+  if (parts.length == 1) {
     return "Locale('$localeString')";
   }
+  if (parts.length == 2) {
+    final languageCode = parts[0];
+    final second = parts[1];
+    if (second.length == 4) {
+      return "Locale.fromSubtags(languageCode: '$languageCode', scriptCode: '$second')";
+    }
+    return "Locale('$languageCode', '$second')";
+  }
+
+  final languageCode = parts[0];
+  final scriptCode = parts[1];
+  final countryCode = parts[2];
+  return "Locale.fromSubtags(languageCode: '$languageCode', scriptCode: '$scriptCode', countryCode: '$countryCode')";
 }
 
 /// 将下划线命名转换为驼峰命名
